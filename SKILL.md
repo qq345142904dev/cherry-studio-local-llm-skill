@@ -1,6 +1,6 @@
 ---
 name: cherry-studio-local-llm
-description: 在 Windows 上把免费开源大模型（Ollama 本地推理）接入 Cherry Studio，并解决"模型装在 C 盘把系统盘写满""报 memory layout cannot be allocated""会话一直在用云端模型报用户额度不足"等问题。当用户要求"装免费模型/本地大模型""用 Cherry Studio 跑 Qwen/DeepSeek/Gemma""模型不要放 C 盘""离线也能聊天""Cherry 报错 memory layout / 额度不足 / 模型没切换"，或需要排查 Ollama 在 Windows 上无视 OLLAMA_MODELS、显存不足、上下文过大时使用。
+description: 在 Windows 上把免费大模型接入 Cherry Studio，两条路线：Ollama 本地推理（离线、隐私），或魔搭 ModelScope 免费云端 API（更强、国内直连）。并解决"模型装在 C 盘把系统盘写满""报 memory layout cannot be allocated""会话一直在用云端模型报用户额度不足""GitHub Models 免费额度没了怎么办"等问题。当用户要求"装免费模型/免费大模型""用 Cherry Studio 跑 Qwen/DeepSeek/Gemma""模型不要放 C 盘""离线也能聊天""想要比本地 8B 更强的免费模型""用 GitHub 账号白嫖模型"，或需要排查 Ollama 无视 OLLAMA_MODELS、显存不足、云端模型额度耗尽、魔搭 403/400/429 报错时使用。
 ---
 
 # Cherry Studio + Ollama 本地免费大模型（Windows）
@@ -76,6 +76,18 @@ $json = '{"model":"qwen3:8b","messages":[{"role":"user","content":"用一句话�
 curl.exe -s -X POST http://127.0.0.1:11434/v1/chat/completions -H "Content-Type: application/json" --data-binary "@$env:TEMP\q.json"
 ```
 
+## 6. 想要比本地 8B 更强且仍然免费：魔搭 API-Inference
+
+本地模型受显存档位限制（1650 4GB 跑 8B 约 9 tok/s）。需要更强时接**魔搭免费云端**，Cherry 内置 `modelscope` 预设，只差一个令牌：
+
+```powershell
+python scripts\install_modelscope_models.py --token "ms-你的令牌" --agent "Cherry 小助手" --restart
+```
+
+三个前置条件缺一不可，报错信息会直接告诉你缺哪个：绑**已实名**阿里云账号（`Please bind your Alibaba Cloud account before use.`）、**邮箱已验证**（`please complete your profile via email verification`）、令牌有效（`ms-` 开头）。模型 ID 必须用完整 `<org>/<model>`；`has no provider supported` 说明该模型没开免费通道，换模型即可。
+
+**重要**：GitHub Models 已于 2026-07-30 全面退役（现在只返回 4 字节 `OK`），"用 GitHub 账号白嫖模型"已不可行，GitHub 只剩代码托管用途。完整判据、可用模型清单、魔粒额度、编码坑见 `references/modelscope-free-api.md`。
+
 ## 故障对照表
 
 | 现象 | 判定 | 处理 |
@@ -87,6 +99,11 @@ curl.exe -s -X POST http://127.0.0.1:11434/v1/chat/completions -H "Content-Type:
 | Cherry 报「用户额度不足 $0.000000」 | 会话绑定云端模型 | 用 `switch_cherry_model.py` 改 `agent_session.model` |
 | 回答错乱、答非所问、出现广告话术 | 会话上下文占满或历史报错污染 | 让用户新建对话；`context_window` 保持 4096 |
 | 界面点了模型没变化 | Cherry 缓存/需重启 | 改库后重启应用；不要连点 |
+| 魔搭返回 `403 Please bind your Alibaba Cloud account` | 未绑定阿里云 | 个人中心→账号基础信息→绑定阿里云（需已实名） |
+| 魔搭返回 `403 ... email verification` | 邮箱未验证 | 同页填邮箱→验证邮箱（有滑块，真人过） |
+| 魔搭返回 `400 has no provider supported` | 该模型无免费通道 | 换实测可用模型，见 `references/modelscope-free-api.md` |
+| 魔搭返回 `429 code 1305` | 模型忙，非配置问题 | 稍后重试或换模型 |
+| 中文提问模型只回 `???` | 请求体被按 ASCII 编码 | 用 Python 以 UTF-8 编码发请求，或 `curl --data-binary @utf8文件` |
 
 更细的踩坑与判据见 `references/ollama-windows-pitfalls.md`，库表字段见 `references/cherry-studio-db-schema.md`。
 
