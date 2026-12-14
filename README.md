@@ -47,7 +47,25 @@ python scripts\switch_cherry_model.py --model "ollama::qwen3:8b" --name "Qwen3 8
 
 ## 安装为 Skill
 
+```powershell
+git clone https://github.com/qq345142904dev/cherry-studio-local-llm-skill.git "$env:APPDATA\..\cherry-studio-local-llm-skill"
+```
+
 把本仓库整个目录复制到 Agent 的 `workspace/.user_skills/cherry-studio-local-llm/`，`SKILL.md` 即生效。
+
+## 更新
+
+```powershell
+cd cherry-studio-local-llm-skill
+git pull
+```
+
+推自己的改动需要 GitHub Token（2021 年起不再支持密码做 git 推送）：
+
+```powershell
+git add -A; git commit -m "update"
+git push   # 提示输入时：用户名 qq345142904dev，密码处填 ghp_ 开头的 token
+```
 
 ## 注意
 

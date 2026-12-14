@@ -7,6 +7,8 @@ description: 在 Windows 上把免费开源大模型（Ollama 本地推理）接
 
 目标：让用户在一台普通 Windows 机器上，用 Cherry Studio 稳定调用**完全免费的本机模型**，模型文件不占系统盘，重启后依然可用；并能定位三类高频故障：显存/内存不足、模型落盘位置错误、Cherry 仍走云端模型。
 
+仓库/更新源：`https://github.com/qq345142904dev/cherry-studio-local-llm-skill`（安装即把整个目录放到 `workspace/.user_skills/cherry-studio-local-llm/`）。
+
 ## 核心事实（先想清楚再动手）
 
 - **Cherry Studio 的"额度不足"几乎都是模型选错了**：模型名带 `cherryin::` / `silicon::` 是云端付费通道，本地模型形如 `ollama::qwen3:8b`。切模型要改的是**智能体（agent）**和**会话（agent_session）**两条记录，改 `user_model` 无效。
